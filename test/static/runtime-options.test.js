@@ -34,6 +34,16 @@ describe('runtime options', function () {
     assert.strictEqual(bot.options.physicsEnabled, true)
     assert.strictEqual(bot.options.physicsEngine, 'native')
     assert.strictEqual(bot.options.loggingEnabled, true)
+    assert.strictEqual(bot.options.ignoreMalformedScriptDebugDrawerPackets, true)
+  })
+
+  it('can disable ignoring malformed script debug drawer packets', function () {
+    const bot = new BotState({
+      username: 'RuntimeOptionsBot',
+      ignoreMalformedScriptDebugDrawerPackets: false
+    })
+
+    assert.strictEqual(bot.options.ignoreMalformedScriptDebugDrawerPackets, false)
   })
 
   it('supports disabling Prismarine Bedrock action logging', function () {

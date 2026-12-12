@@ -43,6 +43,36 @@ describe('malformed script debug drawer packets', function () {
     }
   })
 
+  it('does not install the filter when the runtime option is disabled', function () {
+    const originalCreateClient = bedrock.createClient
+    const originalInjectAll = pluginLoader.injectAll
+    const client = new EventEmitter()
+    const parseError = Object.assign(new Error('incomplete packet'), { partialReadError: true })
+    const errors = []
+    bedrock.createClient = () => client
+    pluginLoader.injectAll = () => {}
+
+    try {
+      const bot = new BotState({
+        version: '1.26.40',
+        loggingEnabled: false,
+        ignoreMalformedScriptDebugDrawerPackets: false
+      })
+      bot.start()
+      client.deserializer = { parsePacketBuffer: () => { throw parseError } }
+      client.on('error', error => errors.push(error))
+      client.emit('connect_allowed')
+
+      assert.throws(() => client.deserializer.parsePacketBuffer(Buffer.from([0xc8, 0x02])), parseError)
+      client.emit('error', parseError)
+
+      assert.deepStrictEqual(errors, [parseError])
+    } finally {
+      bedrock.createClient = originalCreateClient
+      pluginLoader.injectAll = originalInjectAll
+    }
+  })
+
   it('drops incomplete debug drawer packets without emitting a client error', function () {
     const parseError = Object.assign(new Error('incomplete packet'), { partialReadError: true })
     const client = makeClient(() => { throw parseError })

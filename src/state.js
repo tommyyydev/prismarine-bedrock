@@ -32,6 +32,12 @@ function normalizeRuntimeOptions(options = {}) {
     normalizeBooleanOption(options.ignoreEntities, 'ignoreEntities') ??
     false;
 
+  const ignoreMalformedScriptDebugDrawerPackets =
+    normalizeBooleanOption(
+      options.ignoreMalformedScriptDebugDrawerPackets,
+      'ignoreMalformedScriptDebugDrawerPackets'
+    ) ?? true;
+
   const physicsEnabled =
     normalizeBooleanOption(options.physicsEnabled, 'physicsEnabled') ??
     worldDecodeEnabled;
@@ -51,6 +57,7 @@ function normalizeRuntimeOptions(options = {}) {
     loggingEnabled,
     worldDecodeEnabled,
     ignoreEntities,
+    ignoreMalformedScriptDebugDrawerPackets,
     physicsEnabled,
     physicsEngine: physicsEngine === 'nxg-org' ? 'nxg' : physicsEngine
   };
@@ -143,11 +150,13 @@ class BotState extends EventEmitter {
     const clientOptions = { ...this.options };
     this.client = bedrock.createClient({ ...clientOptions, delayedInit: true });
     this.client.registry = this.registry;
-    const configurePacketErrors = () => {
-      ignoreMalformedServerScriptDebugDrawerPackets(this.client, this.version, this.logger);
-    };
-    if (this.client.deserializer) configurePacketErrors();
-    else this.client.once('connect_allowed', configurePacketErrors);
+    if (this.options.ignoreMalformedScriptDebugDrawerPackets) {
+      const configurePacketErrors = () => {
+        ignoreMalformedServerScriptDebugDrawerPackets(this.client, this.version, this.logger);
+      };
+      if (this.client.deserializer) configurePacketErrors();
+      else this.client.once('connect_allowed', configurePacketErrors);
+    }
 
     pluginLoader.injectAll(this);
   }

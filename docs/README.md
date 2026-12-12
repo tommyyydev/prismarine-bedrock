@@ -22,6 +22,10 @@ const bot = createBot({
 })
 ```
 
+Malformed `server_script_debug_drawer` packets are ignored by default. Set
+`ignoreMalformedScriptDebugDrawerPackets: false` to let their parse errors
+reach the client error listeners instead.
+
 ## Reference Docs
 
 - [API reference](API.md)
