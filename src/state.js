@@ -4,6 +4,7 @@ const { createActionLogger, createLogger } = require('./utils');
 const { EventEmitter } = require('stream');
 const { bedrockRegistryName, normalizeBedrockVersion } = require('./version');
 const pluginLoader = require('./plugin-loader');
+const { ignoreMalformedServerScriptDebugDrawerPackets } = require('./utils/packet-errors');
 
 function normalizeBooleanOption(value, name) {
   if (value == null) return undefined;
@@ -142,6 +143,11 @@ class BotState extends EventEmitter {
     const clientOptions = { ...this.options };
     this.client = bedrock.createClient({ ...clientOptions, delayedInit: true });
     this.client.registry = this.registry;
+    const configurePacketErrors = () => {
+      ignoreMalformedServerScriptDebugDrawerPackets(this.client, this.version, this.logger);
+    };
+    if (this.client.deserializer) configurePacketErrors();
+    else this.client.once('connect_allowed', configurePacketErrors);
 
     pluginLoader.injectAll(this);
   }
